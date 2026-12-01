@@ -1,0 +1,32 @@
+const { chromium, devices } = require('playwright');
+const SP = process.env.SP || require('path').join(__dirname, 'screenshots');
+require('fs').mkdirSync(SP, { recursive: true });
+(async () => {
+  const url = process.argv[2] || 'http://localhost:5173/';
+  const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const ctx = await browser.newContext({ ...devices['Pixel 7'] });
+  const page = await ctx.newPage();
+  const errors = [];
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(`console: ${m.text()}`); });
+  page.on('pageerror', (e) => errors.push('pageerror: ' + e.message));
+  await page.goto(url);
+  await page.waitForFunction(() => window.__anatomyReady === true, null, { timeout: 240000 });
+  await page.waitForTimeout(5000);
+  await page.screenshot({ path: `${SP}/m1-overview.png` });
+  await page.tap('#menuBtn');
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: `${SP}/m2-drawer.png` });
+  await page.tap('.nav-btn[data-system="digestive"]');
+  await page.waitForTimeout(2800);
+  await page.screenshot({ path: `${SP}/m3-digestive.png` });
+  // tap stomach in 3D
+  const pt = await page.evaluate(() => window.__anatomy.projectPart('stomach'));
+  await page.touchscreen.tap(pt.x, pt.y);
+  await page.waitForTimeout(3200);
+  console.log('selected', await page.evaluate(() => window.__anatomy.selected));
+  await page.screenshot({ path: `${SP}/m4-part.png` });
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  console.log('horizontal overflow', overflow);
+  console.log(errors.length ? errors.join('\n') : 'no console errors');
+  await browser.close();
+})();

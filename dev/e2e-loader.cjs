@@ -1,0 +1,23 @@
+const { chromium } = require('playwright');
+const SP = process.env.SP || require('path').join(__dirname, 'screenshots');
+require('fs').mkdirSync(SP, { recursive: true });
+(async () => {
+  const url = process.argv[2] || 'http://localhost:4173/';
+  const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  await page.route('**/anatomy.glb', async (route) => { await new Promise((r) => setTimeout(r, 4000)); await route.continue(); });
+  await page.goto(url);
+  await page.waitForTimeout(2500);
+  await page.screenshot({ path: `${SP}/l0-loader.png` });
+  await page.waitForFunction(() => window.__anatomyReady === true, null, { timeout: 240000 });
+  await page.waitForTimeout(4000);
+  await page.click('.nav-btn[data-system="sensory"]');
+  await page.waitForTimeout(3000);
+  await page.click('.part-link[data-part="ears"]');
+  await page.waitForTimeout(3500);
+  await page.screenshot({ path: `${SP}/l1-ears.png` });
+  await page.click('.part-link[data-part="skin"]');
+  await page.waitForTimeout(3500);
+  await page.screenshot({ path: `${SP}/l2-skin.png` });
+  await browser.close();
+})();

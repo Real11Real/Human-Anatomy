@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="bn">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>মানবদেহ ৩ডি — ইন্টারঅ্যাক্টিভ বাংলা অ্যানাটমি</title>
+    <meta name="description" content="বাংলা ভাষায় মানবদেহের ইন্টারঅ্যাক্টিভ ৩ডি অ্যানাটমি — যেকোনো অঙ্গে ক্লিক করুন, সেটি দেহ থেকে আলাদা হয়ে এসে বিস্তারিত তথ্য দেখাবে।" />
+    <meta name="theme-color" content="#050b16" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <div id="app" class="app">
+      <div id="viewport" class="viewport"></div>
+      <div id="labels" class="labels" aria-hidden="true"></div>
+      <div class="vignette" aria-hidden="true"></div>
+
+      <!-- বাম পাশের মেনু -->
+      <aside id="sidebar" class="sidebar glass" aria-label="প্রধান মেনু">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">
+            <svg viewBox="0 0 48 48"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7ff4ff"/><stop offset="1" stop-color="#2b7bff"/></linearGradient></defs><circle cx="24" cy="24" r="22" fill="none" stroke="url(#lg)" stroke-width="2" opacity=".55"/><circle cx="24" cy="12.5" r="4.6" fill="url(#lg)"/><path d="M24 18.5c-5 0-8 2.5-8.5 7l-1 8.5h4l1.2-6.5.3 16h3l1-10 1 10h3l.3-16 1.2 6.5h4l-1-8.5c-.5-4.5-3.5-7-8.5-7z" fill="url(#lg)"/></svg>
+          </div>
+          <div class="brand-text">
+            <h1 class="brand-title">মানবদেহ <span>৩ডি</span></h1>
+            <p class="brand-sub">ইন্টারঅ্যাক্টিভ অ্যানাটমি</p>
+          </div>
+          <button class="icon-btn close-drawer mobile-only" id="closeDrawer" aria-label="মেনু বন্ধ করুন"></button>
+        </div>
+        <div class="nav-title">দেহতন্ত্রসমূহ</div>
+        <nav id="nav" class="nav" aria-label="দেহতন্ত্র"></nav>
+        <div class="sidebar-foot">
+          <button class="foot-btn" id="quizBtn"><span class="i" data-icon="quiz"></span><span>কুইজ খেলুন</span></button>
+          <button class="foot-btn" id="helpBtn"><span class="i" data-icon="help"></span><span>ব্যবহার নির্দেশিকা</span></button>
+          <button class="foot-btn" id="aboutBtn"><span class="i" data-icon="info"></span><span>সম্পর্কে</span></button>
+        </div>
+      </aside>
+
+      <!-- উপরের বার -->
+      <header class="topbar">
+        <button class="icon-btn glass mobile-only" id="menuBtn" aria-label="মেনু খুলুন"></button>
+        <nav class="crumbs glass" id="crumbs" aria-label="অবস্থান"></nav>
+        <div class="search glass" id="searchBox" role="search">
+          <span class="i search-i" data-icon="search"></span>
+          <input id="search" type="search" autocomplete="off" placeholder="অঙ্গ খুঁজুন… যেমন: হৃৎপিণ্ড" aria-label="অঙ্গ খুঁজুন" />
+          <kbd class="kbd">/</kbd>
+          <ul id="searchResults" class="search-results glass" role="listbox"></ul>
+        </div>
+      </header>
+
+      <!-- তন্ত্র পরিচিতি কার্ড -->
+      <section id="systemCard" class="system-card glass" aria-live="polite"></section>
+
+      <!-- অংশের বিস্তারিত প্যানেল -->
+      <aside id="details" class="details glass" aria-label="অংশের বিস্তারিত" aria-hidden="true"></aside>
+
+      <!-- নিচের টুলবার -->
+      <div class="toolbar glass" id="toolbar" role="toolbar" aria-label="দৃশ্য নিয়ন্ত্রণ"></div>
+
+      <div id="tooltip" class="tooltip" role="tooltip"></div>
+      <div id="hint" class="hint"><span class="pulse"></span><span id="hintText">যেকোনো অঙ্গে ক্লিক করুন — সেটি দেহ থেকে আলাদা হয়ে আসবে</span></div>
+      <div id="quiz" class="quiz glass" aria-live="polite"></div>
+      <div id="toast" class="toast" role="status"></div>
+      <div id="modal" class="modal" role="dialog" aria-modal="true" aria-hidden="true"><div class="modal-card glass" id="modalCard"></div></div>
+
+      <!-- লোডিং স্ক্রিন -->
+      <div id="loader" class="loader">
+        <div class="loader-inner">
+          <div class="loader-logo">
+            <svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7ff4ff"/><stop offset="1" stop-color="#2b7bff"/></linearGradient></defs><circle class="orbit o1" cx="60" cy="60" r="54" fill="none" stroke="url(#lg2)" stroke-width="1.5" stroke-dasharray="6 10"/><circle class="orbit o2" cx="60" cy="60" r="44" fill="none" stroke="url(#lg2)" stroke-width="1" stroke-dasharray="2 6" opacity=".7"/><path d="M60 38c-4.6 0-7.6-3-7.6-7.2s3-7.4 7.6-7.4 7.6 3.1 7.6 7.4-3 7.2-7.6 7.2zm0 4c-8.4 0-13.6 4.4-14.5 11.8l-1.7 14h6.6l2-10.8.5 26.6h5l1.8-16.5 1.8 16.5h5l.5-26.6 2 10.8h6.6l-1.7-14c-.9-7.4-6.1-11.8-14.5-11.8z" fill="url(#lg2)"/></svg>
+          </div>
+          <h2 class="loader-title">মানবদেহ <span>৩ডি</span></h2>
+          <svg class="ecg" viewBox="0 0 300 60" aria-hidden="true"><path id="ecgPath" d="M0 30 H70 L80 30 L88 12 L96 48 L104 30 H130 L138 30 L146 4 L156 56 L164 30 H200 L210 22 L220 30 H300" fill="none" stroke="#5ee7ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div class="loader-bar"><div class="loader-fill" id="loaderFill"></div></div>
+          <p class="loader-status"><span id="loaderText">৩ডি মডেল লোড হচ্ছে…</span> <b id="loaderPct">০%</b></p>
+          <p class="loader-fact" id="loaderFact"></p>
+        </div>
+      </div>
+      <noscript><p class="noscript">এই ওয়েবসাইটটি দেখতে জাভাস্ক্রিপ্ট ও WebGL প্রয়োজন।</p></noscript>
+    </div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
